@@ -1,0 +1,3 @@
+{ "name": "garment-tools", "private": true, "type": "module",
+  "scripts": { "build": "node build-tee.js boxy && node build-tee.js regular" },
+  "dependencies": { "delaunator": "5.0.1" } }

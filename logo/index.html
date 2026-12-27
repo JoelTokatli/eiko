@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Eiko, propuestas de logo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&display=swap">
+<style>
+* { box-sizing: border-box; margin: 0; } body { font: 400 16px/1.45 Archivo, sans-serif; color: #111; background: #eae8e3; }
+section { display: grid; grid-template-columns: 1.25fr 1fr .8fr; min-height: 460px; }
+section > div { display: grid; place-items: center; padding: 40px; position: relative; }
+svg { display: block; } .big { padding-top: 110px !important; } .big svg { height: auto; width: min(420px, 78%); }
+.dark { background: #161616; color: #ece9e2; } .dark svg { width: min(250px, 70%); }
+.use { background: #d6d2c9; gap: 22px; align-content: center; justify-items: start !important; }
+.row { display: flex; align-items: center; gap: 24px; } .use .s svg { width: 72px; } .use .m svg { height: 26px; } .use .t svg { height: 13px; }
+.cap { position: absolute; left: 24px; top: 18px; max-width: 34ch; } .cap b { display: block; font-size: 20px; }
+@media (max-width: 800px) { section { grid-template-columns: 1fr; } section > div { min-height: 220px; padding-top: 90px; } }
+</style></head><body><script type="module">
+import { LOGOS, svg } from './logos.js';
+document.body.innerHTML = Object.entries(LOGOS).map(([id, l], i) => `<section><div class="big"><p class="cap"><b>${l.name}</b>${l.idea}</p>${svg(id)}</div><div class="dark">${svg(id)}</div><div class="use"><div class="s">${svg(id, 'sym')}</div><div class="m">${svg(id)}</div><div class="t">${svg(id)}</div></div></section>`).join('');
+</script></body></html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es" data-light="sol">
+<head>
+<meta charset="utf-8">
+<title>Eiko, Drop 001</title>
+<link rel="icon" href="logo/icon.svg" type="image/svg+xml">
+<meta name="claude:search" content="Tienda de streetwear en 3D para un solo lanzamiento: una camiseta boxy de algodón pesado. Al hacer scroll se abre una bolsa metalizada y sale la prenda; luego se puede girar, acercar, medir, ver en malla y comparar cortes. La luz de la sala (sol, estudio, noche) cambia toda la interfaz. Incluye guía de tallas, carrito y página de espera.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Camiseta boxy de algodón pesado con estampado inflado en la espalda. 25 unidades numeradas, en preventa.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Martian+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<video id="cam" playsinline muted></video>
+<div id="cam-box" hidden><canvas id="cam-view"></canvas></div>
+<canvas id="stage" aria-hidden="true"></canvas>
+<svg id="measures" aria-hidden="true"></svg>
+<div id="tags" aria-hidden="true"></div>
+<p id="loading" role="status">Preparando la sala</p>
+
+<header>
+  <a class="logo" href="#inicio" data-logo="small" aria-label="Eiko, inicio"></a>
+  <nav><a href="#prenda">Visor 3D</a><a href="#espejo">Pruébatela</a><a href="#tallas">Tallas</a><a href="#preventa">Preventa</a></nav>
+  <fieldset class="lights"><legend class="vh">Luz de la sala</legend>
+    <label><input type="radio" name="light" value="sol" id="l-sol" checked><span>Sol</span></label>
+    <label><input type="radio" name="light" value="estudio" id="l-estudio"><span>Estudio</span></label>
+    <label><input type="radio" name="light" value="noche" id="l-noche"><span>Noche</span></label>
+  </fieldset>
+  <button id="cart-open" type="button">Carrito <b id="cart-n">0</b></button>
+</header>
+
+<main id="store">
+  <section class="stop intro" id="inicio" data-view="bolsa">
+    <div class="copy hero"><h1>Gloria en&nbsp;calma</h1><p>Una camiseta boxy de algodón pesado. <span data-units></span> unidades numeradas y no hay reposición.</p><p class="hint">Desliza para romper el sello</p></div>
+  </section>
+  <section class="stop" data-view="corte" data-measures>
+    <div class="copy"><h2>Ancha, corta, sin apuro</h2><p>El hombro cae sobre el brazo y la manga llega casi al codo. La caída que ves sale de coser el patrón real en una simulación de tela.</p></div>
+  </section>
+  <section class="stop" data-view="relieve">
+    <div class="copy"><h2>Mira la espalda</h2><p>Tinta inflada, apenas por encima de la tela. Cambia la luz de la sala y observa cómo la sombra marca el borde.</p></div>
+  </section>
+  <section class="stop" data-view="tela">
+    <div class="copy"><h2>240 gramos por metro cuadrado</h2><p>Algodón 100 % en punto jersey cerrado, con cuello rib doble para que no se deforme.</p></div>
+  </section>
+
+  <section class="stop viewer" id="prenda" data-view="silueta" data-viewer>
+    <div id="drag" role="img" tabindex="0" aria-label="Camiseta en 3D. Usa las flechas izquierda y derecha para girarla."></div>
+    <div class="viewer-ui">
+      <p class="hint">Arrastra para girar, o <a href="#espejo">pruébatela con tu cámara</a></p>
+      <div class="tools">
+        <div class="seg" role="group" aria-label="Encuadre">
+          <button type="button" data-cam="silueta" aria-pressed="true">Silueta</button><button type="button" data-cam="estampado" aria-pressed="false">Espalda</button><button type="button" data-cam="tela" aria-pressed="false">Tela</button><button type="button" data-cam="etiqueta" aria-pressed="false">Etiqueta</button>
+        </div>
+        <div class="seg" role="group" aria-label="Diseño de la espalda" id="backs" hidden></div>
+        <div class="seg" role="group" aria-label="Inspección">
+          <button type="button" id="t-measure" aria-pressed="false">Medidas</button><button type="button" id="t-wire" aria-pressed="false">Malla</button><button type="button" id="t-fit" aria-pressed="false">Comparar con corte regular</button>
+          <button type="button" id="z-in" aria-label="Acercar">+</button><button type="button" id="z-out" aria-label="Alejar">−</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="solid" id="tallas">
+    <div class="wrap sizes">
+      <div>
+        <h2>Mide la camiseta que más usas</h2>
+        <p>Ponla plana sobre una mesa y mide de axila a axila.</p>
+        <label class="range" for="own">Ancho de tu camiseta <output id="own-out" for="own">52 cm</output></label>
+        <input type="range" id="own" min="44" max="66" value="52">
+        <p id="advice" class="advice" aria-live="polite"></p>
+        <button type="button" id="use-size" class="line">Elegir esta talla</button>
+      </div>
+      <figure>
+        <svg id="flat" viewBox="-52 -10 104 92" role="img" aria-label="Tu camiseta dibujada sobre la talla recomendada"></svg>
+        <figcaption><span class="k ours"></span>Esta camiseta <span class="k yours"></span>La tuya</figcaption>
+      </figure>
+      <table><caption>Medidas de la prenda en plano, en centímetros</caption><thead><tr><th scope="col">Talla</th><th scope="col">Pecho</th><th scope="col">Largo</th><th scope="col">Hombro</th><th scope="col">Manga</th></tr></thead><tbody id="size-rows"></tbody></table>
+    </div>
+  </section>
+
+  <section class="solid dark" id="preventa">
+    <div class="wrap">
+      <h2>Primero la compras, después la fabricamos</h2>
+      <ol class="steps">
+        <li><b>Días 1 a 5</b><h3>Preventa abierta</h3><p>Reservas tu talla y tu color. Cierra a los cinco días o al llegar a <span data-units></span> unidades.</p></li>
+        <li><b>Al cerrar</b><h3>Producción del lote</h3><p>Se corta, se estampa y se numera solo lo que se vendió.</p></li>
+        <li><b>10 a 15 días hábiles</b><h3>Envío</h3><p>Sale en su bolsa sellada, con el número de unidad escrito a mano.</p></li>
+      </ol>
+    </div>
+  </section>
+  <footer class="solid dark"><div class="wrap"><p class="big" data-logo="large"></p><p>Drop <span data-drop></span>. Prototipo con marca, precio y fechas provisionales.</p><a href="#espera">Ver la página de espera</a></div></footer>
+</main>
+
+<section id="wait" hidden>
+  <div class="wait-copy">
+    <h1>El Drop <span data-drop></span> llega pronto</h1>
+    <div id="clock" role="timer" aria-label="Tiempo para el lanzamiento"></div>
+    <form id="wl"><label for="wl-email">Deja tu correo y entra una hora antes</label><div><input id="wl-email" type="email" autocomplete="email" required placeholder="nombre@correo.com"><button type="submit">Pedir acceso</button></div><p id="wl-msg" role="status"></p></form>
+    <a href="#inicio" id="wait-exit">Volver a la tienda</a>
+  </div>
+</section>
+
+<section id="mirror" hidden aria-label="Espejo">
+  <div id="m-intro">
+    <h1>Pruébatela en el espejo</h1>
+    <p>Enciende la cámara y mira la camiseta sobre tu cuerpo. El video se procesa en tu dispositivo: no se graba ni se envía.</p>
+    <label class="range" for="m-height">Tu altura <output id="m-height-out" for="m-height">170 cm</output></label>
+    <input type="range" id="m-height" min="145" max="205" value="170">
+    <button type="button" class="cta" id="m-start">Encender cámara</button>
+    <p id="m-error" role="alert"></p>
+    <a href="#prenda">Volver al visor</a>
+  </div>
+  <div id="m-live" hidden>
+    <p id="m-hint" class="hint" role="status"></p>
+    <p id="m-count" aria-live="assertive"></p>
+    <div class="seg"><button type="button" id="m-photo">Tomar foto</button><button type="button" id="m-fix">Cambiar altura</button><button type="button" id="m-off">Apagar cámara</button><button type="button" id="m-rec" hidden>Grabar prueba</button></div>
+    <p class="note">Vista aproximada. Con ropa ajustada se ve mejor.</p>
+  </div>
+</section>
+<dialog id="shot" aria-labelledby="shot-h">
+  <div class="cart-top"><h2 id="shot-h">Tu foto</h2><button type="button" id="shot-close">Cerrar</button></div>
+  <img id="shot-img" alt="Tu foto con la camiseta puesta">
+  <a id="shot-save" class="cta" download="drop-001.jpg">Descargar foto</a><button type="button" id="shot-share" class="line" hidden>Compartir</button>
+</dialog>
+
+<aside id="buy" aria-label="Comprar">
+  <div class="what"><strong>Camiseta 01</strong><span id="price"></span></div>
+  <fieldset class="swatches"><legend class="vh">Color</legend></fieldset>
+  <fieldset class="pick"><legend class="vh">Talla</legend></fieldset>
+  <button type="button" id="add">Añadir al carrito</button>
+</aside>
+
+<dialog id="cart" aria-labelledby="cart-h">
+  <div class="cart-top"><h2 id="cart-h">Carrito</h2><button type="button" id="cart-close">Cerrar</button></div>
+  <ul id="lines"></ul>
+  <div id="cart-foot"><p class="total">Total <b id="total"></b></p><p>Preventa: se envía entre 10 y 15 días hábiles después del cierre.</p><a id="checkout" class="cta" target="_blank" rel="noopener">Finalizar por WhatsApp</a><button id="copy" class="cta" type="button">Copiar pedido</button><p id="copy-msg" role="status"></p></div>
+</dialog>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
